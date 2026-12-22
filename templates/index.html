@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="bg-light min-vh-100 d-flex flex-column">
+
+  <nav class="navbar bg-white border-bottom">
+    <div class="container game-container">
+      <span class="navbar-brand mb-0 fw-semibold">
+        Rock Paper Scissors
+        <span id="activeCountBadge" class="badge text-bg-light border fw-normal ms-1">3 moves</span>
+      </span>
+      <div class="d-flex gap-2">
+        <button id="openSettingsBtn" type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal">
+          Settings
+        </button>
+        <button id="openBotBtn" type="button" class="btn btn-dark btn-sm" data-bs-toggle="offcanvas" data-bs-target="#aiBotOffcanvas">
+          Help Bot
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container game-container py-4 py-md-5 flex-grow-1">
+
+    <div id="arenaAlert" class="alert alert-danger d-none py-2 px-3 small mb-3" role="alert">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <span id="arenaAlertText"></span>
+        <button type="button" class="btn-close btn-sm" id="dismissArenaAlertBtn" aria-label="Close"></button>
+      </div>
+    </div>
+
+    <section class="mb-4">
+      <div id="movesGrid" class="row g-3 justify-content-center"></div>
+    </section>
+
+    <section id="resultPanel" class="card shadow-sm d-none mb-4">
+      <div id="resultHeader" class="card-header text-center py-3">
+        <h2 id="resultBadge" class="h3 fw-bold mb-1">You win</h2>
+        <div id="resultReason" class="small"></div>
+      </div>
+
+      <div class="card-body p-4">
+        <div class="row g-3 align-items-center text-center mb-4">
+          <div class="col-5">
+            <div class="text-secondary small mb-1">You</div>
+            <div id="userMoveDisplay" class="fs-5 fw-semibold">-</div>
+          </div>
+          <div class="col-2 text-secondary small">vs</div>
+          <div class="col-5">
+            <div class="text-secondary small mb-1">Computer</div>
+            <div id="compMoveDisplay" class="fs-5 fw-semibold">-</div>
+          </div>
+        </div>
+
+        <div class="border-top pt-3 mb-4">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="small text-secondary">Secret key</span>
+            <div class="d-flex gap-2">
+              <button id="copyKeyBtn" type="button" class="btn btn-outline-secondary btn-sm py-0 px-2">Copy</button>
+              <button id="verifyFairnessBtn" type="button" class="btn btn-outline-primary btn-sm py-0 px-2">Verify HMAC</button>
+            </div>
+          </div>
+          <code id="secretKeyDisplay" class="hash-line user-select-all">-</code>
+          <div id="verifyStatus" class="small mt-2"></div>
+        </div>
+
+        <div class="text-center">
+          <button id="nextRoundBtn" type="button" class="btn btn-primary px-4">Play again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card shadow-sm">
+      <div class="card-body py-3 px-3">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+          <span class="small text-secondary">HMAC-SHA256</span>
+          <button id="copyHmacBtn" type="button" class="btn btn-outline-secondary btn-sm py-0 px-2">Copy</button>
+        </div>
+        <code id="hmacDisplay" class="hash-line user-select-all">Loading...</code>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="settingsModalLabel">Settings</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <p class="small text-secondary mb-3">
+            Drag to reorder. Each move beats the (N &minus; 1) / 2 moves above it.
+          </p>
+
+          <div id="settingsError" class="alert alert-danger d-none py-2 px-3 small mb-3" role="alert"></div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span id="moveCountBadge" class="small fw-medium text-secondary">3 moves</span>
+            <div class="btn-group btn-group-sm">
+              <button id="removeMovesBtn" type="button" class="btn btn-outline-secondary">Remove 2</button>
+              <button id="addMovesBtn" type="button" class="btn btn-outline-primary">Add 2</button>
+            </div>
+          </div>
+
+          <ul id="sortableMovesList" class="list-group mb-4"></ul>
+
+          <div>
+            <div class="small fw-medium text-secondary mb-2">Rules</div>
+            <ul id="rulesPreviewList" class="small list-unstyled mb-0 rules-list"></ul>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-between">
+          <button id="resetDefaultBtn" type="button" class="btn btn-link btn-sm text-secondary px-0">Reset default</button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-sm px-3">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="aiBotOffcanvas" aria-labelledby="aiBotLabel">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title" id="aiBotLabel">Help Bot</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column p-3">
+      <div id="chatMessages" class="flex-grow-1 overflow-y-auto mb-3 d-flex flex-column gap-2"></div>
+
+      <form id="chatForm" class="d-flex gap-2">
+        <input id="chatInput" type="text" class="form-control form-control-sm" placeholder="e.g. Does Paper beat Rock?" required autocomplete="off" />
+        <button class="btn btn-dark btn-sm px-3" type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.APP_CONFIG = {
+      defaultMoves: {{ default_moves | tojson }}
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

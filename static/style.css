@@ -1,0 +1,164 @@
+body {
+  color: #212529;
+}
+
+.game-container {
+  max-width: 720px;
+}
+
+.hash-line {
+  display: block;
+  font-size: 0.78rem;
+  color: #495057;
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  word-break: break-all;
+}
+
+.move-btn {
+  width: 100%;
+  min-height: 112px;
+  padding: 1.15rem 0.85rem;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  color: #212529;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+
+.move-btn:hover:not(:disabled) {
+  border-color: #0d6efd;
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.12);
+  transform: translateY(-2px);
+}
+
+.move-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.move-btn:disabled {
+  cursor: default;
+}
+
+.move-btn.dimmed-move {
+  opacity: 0.45;
+}
+
+.move-btn.selected-user {
+  opacity: 1;
+  border-color: #0d6efd;
+  background-color: #eef5ff;
+}
+
+.move-btn.selected-comp {
+  opacity: 1;
+  border-color: #fd7e14;
+  background-color: #fff4ea;
+}
+
+.move-btn.selected-both {
+  opacity: 1;
+  border-color: #6c757d;
+  background-color: #f1f3f5;
+}
+
+.move-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #495057;
+}
+
+.move-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.move-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  word-break: break-word;
+  line-height: 1.2;
+}
+
+.head-win {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.head-lose {
+  background-color: #f8d7da;
+  color: #842029;
+}
+
+.head-draw {
+  background-color: #e9ecef;
+  color: #343a40;
+}
+
+.move-item {
+  cursor: default;
+}
+
+.move-item.dragging {
+  opacity: 0.4;
+}
+
+.move-item.drag-over {
+  border-color: #0d6efd;
+  background-color: #eef5ff;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: #6c757d;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.rules-list li {
+  padding: 0.2rem 0;
+  border-bottom: 1px solid #f1f3f5;
+  color: #495057;
+}
+
+.rules-list li:last-child {
+  border-bottom: none;
+}
+
+.chat-msg {
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.chat-msg-user {
+  align-self: flex-end;
+  background-color: #212529;
+  color: #fff;
+}
+
+.chat-msg-bot {
+  align-self: flex-start;
+  background-color: #f1f3f5;
+  color: #212529;
+}
+
+.chat-msg-error {
+  background-color: #f8d7da;
+  color: #842029;
+}
